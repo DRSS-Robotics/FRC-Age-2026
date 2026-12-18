@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.2637444444444446,
-        "y": 5.905933333333333
+        "x": 3.4854777777777777,
+        "y": 5.652577777777777
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.142001486697966,
-        "y": 5.378081220657276
+        "x": 4.363734820031299,
+        "y": 5.124725665101721
       },
       "isLocked": false,
       "linkedName": "10path1"
@@ -45,7 +45,7 @@
     "rotation": 180.0
   },
   "reversed": false,
-  "folder": "AutoPath_10",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
     "rotation": 180.0

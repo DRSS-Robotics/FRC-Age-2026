@@ -2,23 +2,7 @@
   "robotWidth": 0.9,
   "robotLength": 0.9,
   "holonomicMode": true,
-  "pathFolders": [
-    "Adrian",
-    "AutoPath_10",
-    "Auto_11_Paths",
-    "Auto_12_Paths",
-    "Auto_13_Paths",
-    "Auto_1_Paths",
-    "Auto_2_Paths",
-    "Auto_3_Paths",
-    "Auto_4_Paths",
-    "Auto_5_Paths",
-    "Auto_6_Paths",
-    "Auto_7_Paths",
-    "Auto_9_Paths",
-    "TurretPaths",
-    "On-the-Fly"
-  ],
+  "pathFolders": [],
   "autoFolders": [
     "Blue_Autos"
   ],

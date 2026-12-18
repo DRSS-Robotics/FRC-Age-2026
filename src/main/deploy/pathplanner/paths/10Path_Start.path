@@ -16,12 +16,12 @@
     },
     {
       "anchor": {
-        "x": 1.2637444444444446,
-        "y": 5.905933333333333
+        "x": 3.4854777777777777,
+        "y": 5.652577777777777
       },
       "prevControl": {
-        "x": 2.924448669796555,
-        "y": 5.857130516431924
+        "x": 5.146182003129888,
+        "y": 5.603774960876368
       },
       "nextControl": null,
       "isLocked": false,
@@ -45,7 +45,7 @@
     "rotation": 180.0
   },
   "reversed": false,
-  "folder": "AutoPath_10",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
     "rotation": 180.0

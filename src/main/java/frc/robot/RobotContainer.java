@@ -46,6 +46,8 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.commands.PathfindingCommand;
+import com.pathplanner.lib.path.PathConstraints;
 
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
@@ -104,7 +106,7 @@ public class RobotContainer {
   // angular velocity
 
   private double speedMultiplier = 1;
-  private final double speedModifier = 0.5;
+  private final double speedModifier = 0.3;
   private final double minSpeedMulti = 0.175;
   private final double slowSpeedMulti = 0.25;
 
@@ -133,8 +135,6 @@ public class RobotContainer {
   private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
   private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
 
-  // private final Telemetry logger = new Telemetry(MaxSpeed);
-
   private final CommandXboxController m_driverController = new CommandXboxController(0);
   private final CommandXboxController m_operatorController = new CommandXboxController(1);
 
@@ -159,6 +159,15 @@ public class RobotContainer {
 
   private Supplier<Pose2d> turretPoseSupplier = () -> m_turret.turretPose;
 
+  Pose2d targetPose = new Pose2d(10, 5, Rotation2d.fromDegrees(180));
+
+  // Since AutoBuilder is configured, we can use it to build pathfinding commands
+  Command pathfindingCommand = AutoBuilder.pathfindToPose(
+          targetPose,
+          DrivetrainConstants.testPathFindConstraints,
+          0.0 // Goal end velocity in meters/sec
+ );
+
 
   public RobotContainer() {
 
@@ -167,20 +176,12 @@ public class RobotContainer {
     NamedCommands.registerCommand("ShortShoot", new AutoShootShortDistance(m_shooter));
     NamedCommands.registerCommand("AutoShootPower", new AutoPowerShoot(m_shooter, turretPoseSupplier, () -> false));
     NamedCommands.registerCommand("Shoot", new AutoShootShortDistance(m_shooter));
-    // NamedCommands.registerCommand("HangLv1", new HangUpAutoCommand(m_hang));
-    // NamedCommands.registerCommand("LowerHang", new HangDownAutoCommand(m_hang));
-  
-    // //we have no hang for buckeye
-
     NamedCommands.registerCommand("Intake", new IntakeAutoCommand(m_superstructure));
     NamedCommands.registerCommand("OutIntake", new ExpandStorageAutoCommand(m_superstructure));
     NamedCommands.registerCommand("Transfer", new TranslocatorAutoCommand(m_superstructure));
     NamedCommands.registerCommand("RaiseIntakeHalfway", new WallInterpCommand(m_superstructure, () -> 0.5, true));
 
-    // Changed from default auto name- Micah plp
     autoChooser = AutoBuilder.buildAutoChooser("testAutoCommands");
-
-    // Recently added- Micah plp
     SmartDashboard.putData("Auto Mode", autoChooser);
 
     // THIS IS ALL CODE FOR LIMELIGHT FEED- from PID tuning branch- Micah plp
@@ -214,7 +215,7 @@ public class RobotContainer {
                     0.75),
                 12) + 0.225))));
 
-    // // back wall position
+    // back wall position
     m_operatorController.y().whileTrue(new ToggleLaunchMotor(m_shooter,
         () -> DegreesPerSecond.of(23131),
         () -> false));
@@ -232,13 +233,10 @@ public class RobotContainer {
     m_operatorController.b().onTrue(new ToggleIntakeCommand(m_superstructure));
 
     m_operatorController.a().whileTrue(new AutoPowerShoot(m_shooter, turretPoseSupplier, () -> false));
-    // m_operatorController.a().onTrue(Commands.runOnce(() -> {}));
     // Toggles Auto lock on hub, as a backup incase pose reading stops working
     m_operatorController.x().onTrue(Commands.runOnce(() -> {if(m_turret.automatedControl){m_turret.disableAutomatedControl();}else{m_turret.enableAutomatedControl();}}));
 
     m_turret.setDefaultCommand(hubRotationCommand);
-
-    
 
     m_operatorController.rightBumper().whileTrue(new SoupKickback(m_superstructure));
 
@@ -265,12 +263,11 @@ public class RobotContainer {
     RobotModeTriggers.disabled().whileTrue(
         drivetrain.applyRequest(() -> idle).ignoringDisable(true));
 
-        //commeted out for now for turret testing 
-   // m_driverController.a().whileTrue(drivetrain.applyRequest(() -> brake));
-    m_driverController.b().whileTrue(drivetrain.applyRequest(() -> point
+   m_driverController.povDown().whileTrue(pathfindingCommand);
+   
+   m_driverController.b().whileTrue(drivetrain.applyRequest(() -> point
         .withModuleDirection(new Rotation2d(-m_driverController.getLeftY(),
             -m_driverController.getLeftX()))));
-
 
     // Note that each routine should be run exactly once in a single log.
 //     m_driverController.back().and(m_driverController.y())
@@ -308,9 +305,7 @@ public class RobotContainer {
           .withRotationalDeadband(MaxAngularRate * 0.1);
     }));
 
-    m_driverController.rightBumper().whileTrue(Commands.run(() ->
-
-    {
+    m_driverController.rightBumper().whileTrue(Commands.run(() -> {
       speedMultiplier = slowSpeedMulti;
       drive
           .withDeadband(MaxSpeed * 0.1 * speedMultiplier)
@@ -320,7 +315,6 @@ public class RobotContainer {
       drive.withDeadband(MaxSpeed * 0.1)
           .withRotationalDeadband(MaxAngularRate * 0.1);
     }));
-
   }
 
   private static double binDouble(double in, double bins) {

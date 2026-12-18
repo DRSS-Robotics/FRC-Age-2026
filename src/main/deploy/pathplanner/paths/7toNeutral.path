@@ -40,7 +40,7 @@
         "y": 7.416322222222221
       },
       "nextControl": {
-        "x": 6.0643999999999965,
+        "x": 6.064399999999999,
         "y": 7.416322222222221
       },
       "isLocked": false,
@@ -57,7 +57,7 @@
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "7path3"
+      "linkedName": null
     }
   ],
   "rotationTargets": [
@@ -86,7 +86,7 @@
     "rotation": -90.0
   },
   "reversed": false,
-  "folder": "Auto_7_Paths",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
     "rotation": -40.0

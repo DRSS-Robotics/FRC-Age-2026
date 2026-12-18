@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import com.pathplanner.lib.commands.PathfindingCommand;
+
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -51,6 +53,10 @@ public class Robot extends TimedRobot {
     m_robotContainer.updateOdometry();
   }
 
+  @Override
+  public void robotInit() {
+    PathfindingCommand.warmupCommand().schedule();
+  }
   /** This function is called once each time the robot enters Disabled mode. */
   @Override
   public void disabledInit() {
