@@ -32,8 +32,8 @@ public final class Constants {
   
   public static class DrivetrainConstants {
     static PathConstraints testPathFindConstraints = new PathConstraints(
-            3.0, 4.0,
-            Units.degreesToRadians(540), Units.degreesToRadians(720));
+            1.0, 2.0,
+            Units.degreesToRadians(360), Units.degreesToRadians(540));
   }
 
   

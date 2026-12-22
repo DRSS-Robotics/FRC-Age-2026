@@ -1,6 +1,7 @@
 package frc.robot;
 
 import frc.robot.Constants.*;
+import frc.robot.LimelightHelpers.IMUData;
 import frc.robot.LimelightHelpers.LimelightResults;
 import frc.robot.commands.SetWallPosition;
 import frc.robot.commands.WallInterpCommand;
@@ -122,6 +123,12 @@ public class RobotContainer {
     .getStructTopic("Value", Pose2d.struct)
     .publish();
 
+  StructPublisher<Pose2d> limelightPublisher = NetworkTableInstance.getDefault()
+    .getTable("SmartDashboard")
+    .getSubTable("Limelight Pose")
+    .getStructTopic("Value", Pose2d.struct)
+    .publish();
+
 
   private double MaxSpeed = speedModifier * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts
                                                                                                 // desired
@@ -148,7 +155,7 @@ public class RobotContainer {
   private final SendableChooser<Command> autoChooser;
   // private final SendableChooser<Constants.Driver> driverChooser = new SendableChooser<Constants.Driver>();
 
-  private final Pose2d initialPose = new Pose2d(2.0,2.0,new Rotation2d(Degrees.of(-0.9)));
+  // private final Pose2d initialPose = new Pose2d(2.0,2.0,new Rotation2d(Degrees.of(-0.9)));
   // private final Pose2d initialPose = new Pose2d(1.5,2,new Rotation2d(Math.PI/8));
   // private final Pose2d initialPose = new Pose2d(17.5,0.5,new Rotation2d(0));
 
@@ -159,7 +166,7 @@ public class RobotContainer {
 
   private Supplier<Pose2d> turretPoseSupplier = () -> m_turret.turretPose;
 
-  Pose2d targetPose = new Pose2d(10, 5, Rotation2d.fromDegrees(180));
+  Pose2d targetPose = new Pose2d(2, 0.5, Rotation2d.fromDegrees(0));
 
   // Since AutoBuilder is configured, we can use it to build pathfinding commands
   Command pathfindingCommand = AutoBuilder.pathfindToPose(
@@ -353,7 +360,17 @@ public class RobotContainer {
     // m_turret.calculateSOTM(getRobotSpeeds());
     PosePublisher1.set(drivetrain.getState().Pose);
 
+    SmartDashboard.putNumber("Robot Speed", Math.sqrt(
+      Math.pow(drivetrain.getState().Speeds.vxMetersPerSecond, 2)+
+      Math.pow(drivetrain.getState().Speeds.vyMetersPerSecond, 2)));
+    SmartDashboard.putNumber("Robot Velocity/X", drivetrain.getState().Speeds.vxMetersPerSecond);
+    SmartDashboard.putNumber("Robot Velocity/Y", drivetrain.getState().Speeds.vyMetersPerSecond);
+    SmartDashboard.putNumber("Robot Angular Velocity", Radians.of(drivetrain.getState().Speeds.omegaRadiansPerSecond).in(Degrees));
+    
+
     gameField.setRobotPose(drivetrain.getState().Pose);
+    IMUData limelightInfo = LimelightHelpers.getIMUData(VisionConstants.kLimelightName); 
+    limelightPublisher.set(new Pose2d(limelightInfo.gyroX, limelightInfo.gyroY, new Rotation2d(limelightInfo.robotYaw)));
     
   }
 
